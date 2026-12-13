@@ -35,16 +35,17 @@ textarea{min-height:70px;text-align:center;font-family:inherit}
 <main>
 <section id="login" class="card">
   <h2>Iniciar sesión</h2>
-  <label>Correo</label><input id="em" type="email" placeholder="juandager2003@gmail.com" autocomplete="username">
-  <label>Contraseña</label><input id="pw" type="password" autocomplete="current-password">
-  <div><button class="btn" id="bLogin">Entrar</button></div>
-  <div><button class="btn sec sm" id="bReset">Olvidé mi contraseña</button></div>
-  <div class="hint">Solo la cuenta de Juan José puede guardar cambios.</div>
-</section>
-<section id="newpw" class="card hide">
-  <h2>Nueva contraseña</h2>
-  <label>Escribe tu nueva contraseña</label><input id="pw2" type="password" autocomplete="new-password">
-  <div><button class="btn ok" id="bNewPw">Guardar contraseña</button></div>
+  <div id="step1">
+    <label>Correo</label><input id="em" type="email" value="juandager2003@gmail.com" autocomplete="email" inputmode="email">
+    <div><button class="btn" id="bSend">Enviar código al correo</button></div>
+  </div>
+  <div id="step2" class="hide">
+    <div class="hint" id="sentTo"></div>
+    <label>Código del correo</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" style="letter-spacing:8px;font-size:24px;font-weight:700">
+    <div><button class="btn ok" id="bVerify">Entrar</button></div>
+    <div><button class="btn sec sm" id="bResend">Reenviar código</button><button class="btn sec sm" id="bBack">Cambiar correo</button></div>
+  </div>
+  <div class="hint">Te llega un código a tu correo; no necesitas contraseña. Solo la cuenta de Juan José puede guardar cambios.</div>
 </section>
 <section id="app" class="hide">
   <div class="meta" id="who"></div>
@@ -126,7 +127,7 @@ const DEF={ads:{interstitial_on:false,arriero_gold:45,arriero_dia:4,arriero_cap:
  events:{navidad:{enabled:true,start:"2026-12-01T00:00:00-05:00",end:"2027-01-11T00:00:00-05:00",reward_mult:1},
          halloween:{enabled:true,start:"2027-10-24T00:00:00-05:00",days:10,reward_mult:1}},
  notice:{on:false,title:{es:"",en:"",pt:""},body:{es:"",en:"",pt:""},maintenance:false,min_version:""}};
-const sb=supabase.createClient(SB_URL,SB_KEY);
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let CFG=null;
 function toast(m,err){const t=$("toast");t.textContent=m;t.className=err?"err":"";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3200)}
@@ -184,11 +185,31 @@ async function load(){
 }
 async function session(s){
   const ok=s&&s.user;$("login").classList.toggle("hide",!!ok);$("app").classList.toggle("hide",!ok);$("bar").classList.toggle("hide",!ok);
-  if(ok){$("who").textContent="Conectado: "+s.user.email+(s.user.id===ADMIN?"":" · (sin permiso para guardar)");await load()}
+  if(ok){$("who").textContent="Conectado: "+s.user.email+(s.user.id===ADMIN?"":" · Esta cuenta no tiene permiso de edición: solo la cuenta de Juan José puede guardar cambios.");await load()}
 }
-$("bLogin").onclick=async()=>{const email=$("em").value.trim()||"juandager2003@gmail.com";const {error}=await sb.auth.signInWithPassword({email,password:$("pw").value});if(error)toast("No se pudo entrar: revisa correo y contraseña",1)};
-$("bReset").onclick=async()=>{const email=$("em").value.trim()||"juandager2003@gmail.com";const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});toast(error?"Error: "+error.message:"Listo: revisa tu correo "+email,!!error)};
-$("bNewPw").onclick=async()=>{const {error}=await sb.auth.updateUser({password:$("pw2").value});if(error)toast("Error: "+error.message,1);else{toast("Contraseña guardada ✓");$("newpw").classList.add("hide");session((await sb.auth.getSession()).data.session)}};
+let OTPEM="";
+const emailIn=()=>($("em").value.trim()||"juandager2003@gmail.com").toLowerCase();
+async function sendCode(){
+  const email=emailIn();const b=$("bSend");b.disabled=true;b.textContent="Enviando…";
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+  b.disabled=false;b.textContent="Enviar código al correo";
+  if(error){toast("No se pudo enviar el código: "+error.message,1);return false}
+  OTPEM=email;$("sentTo").textContent="Te enviamos un código a "+email;$("step1").classList.add("hide");$("step2").classList.remove("hide");$("otp").value="";setTimeout(()=>$("otp").focus(),50);
+  toast("Código enviado · revisa tu correo");return true;
+}
+$("bSend").onclick=sendCode;
+$("bResend").onclick=()=>{ $("em").value=OTPEM||$("em").value; $("step2").classList.add("hide"); $("step1").classList.remove("hide"); sendCode(); };
+$("bBack").onclick=()=>{$("step2").classList.add("hide");$("step1").classList.remove("hide")};
+$("otp").addEventListener("keydown",e=>{if(e.key==="Enter")$("bVerify").click()});
+$("bVerify").onclick=async()=>{
+  const token=$("otp").value.replace(/\D/g,"");if(token.length<6){toast("Escribe el código completo",1);return}
+  const b=$("bVerify");b.disabled=true;b.textContent="Entrando…";
+  const {data,error}=await sb.auth.verifyOtp({email:OTPEM,token,type:"email"});
+  b.disabled=false;b.textContent="Entrar";
+  if(error){toast("Código incorrecto o vencido · pide otro con «Reenviar código»",1);return}
+  $("step2").classList.add("hide");$("step1").classList.remove("hide");
+  session(data.session);
+};
 $("bOut").onclick=async()=>{await sb.auth.signOut();toast("Sesión cerrada")};
 $("bDef").onclick=()=>{if(confirm("¿Restaurar todos los valores por defecto? (no se guarda hasta que toques «Guardar cambios»)")){fill(merge(clone(CFG),clone(DEF)));toast("Valores por defecto cargados · toca Guardar")}};
 $("bSave").onclick=async()=>{let c;try{c=read()}catch(e){toast(e.message,1);return}
@@ -198,7 +219,7 @@ $("bSave").onclick=async()=>{let c;try{c=read()}catch(e){toast(e.message,1);retu
   if(error||!data||!data.length){toast(error?"Error: "+error.message:"Sin permiso para guardar con esta cuenta",1);return}
   CFG=merge(clone(DEF),data[0].config);showVer(data[0]);toast("✓ Cambios guardados · llegan al juego al abrirlo")};
 build();
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){$("login").classList.add("hide");$("newpw").classList.remove("hide");return}setTimeout(()=>session(s),0)});
+sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>session(s),0)});
 sb.auth.getSession().then(r=>session(r.data.session));
 </script>
 </body></html>
