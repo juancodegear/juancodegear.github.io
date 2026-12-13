@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#120806">
+<title>Panel · El Diablo en el Cerro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#120806;color:#f3e3c3;font-family:system-ui,-apple-system,Segoe UI,sans-serif;text-align:center}
+header{padding:22px 16px 8px}h1{margin:0;color:#ff5a2a;letter-spacing:2px;font-size:22px}.sub{color:#c9a98a;font-size:13px;margin-top:4px}
+main{max-width:640px;margin:0 auto;padding:8px 14px 120px}
+.card{background:#2a120c;border:2px solid #ff5a2a;border-radius:14px;padding:18px;margin:14px 0}
+.card h2{margin:0 0 12px;font-size:17px;color:#ffb347}
+label{display:block;font-size:13px;color:#e9cfae;margin:10px 0 4px}
+input[type=number],input[type=email],input[type=password],input[type=text],input[type=datetime-local],textarea{width:100%;max-width:360px;padding:10px;border-radius:10px;border:1px solid #6a3a28;background:#1b0b07;color:#fff;font-size:16px;text-align:center}
+textarea{min-height:70px;text-align:center;font-family:inherit}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;margin:6px;color:#fff;background:#ff5a2a}
+.btn.sec{background:#4a2a20}.btn.ok{background:#2fa84a}.btn.sm{padding:7px 12px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cell{flex:1 1 140px;max-width:180px}.cell input{max-width:none}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0}
+.tab{background:#2a120c;border:1px solid #6a3a28;color:#f3e3c3;border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer}
+.tab.on{background:#ff5a2a;border-color:#ff5a2a;color:#fff}
+.sw{display:inline-flex;align-items:center;gap:10px;justify-content:center;margin:8px 0;font-size:15px}
+.sw input{width:22px;height:22px;accent-color:#2fa84a}
+.tot{margin-top:8px;color:#ffd040;font-weight:700}.hint{font-size:12px;color:#a98a6e;margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,8,6,.96);border-top:2px solid #ff5a2a;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.meta{font-size:12px;color:#c9a98a}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#2fa84a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;display:none;z-index:9;max-width:90%}
+#toast.err{background:#c0302a}.hide{display:none!important}
+.day{flex:0 1 78px}.day input{max-width:none;padding:8px 4px}
+.lang{font-weight:700;color:#ffb347;margin-top:12px}
+</style></head>
+<body>
+<header><h1>PANEL DE CONTROL</h1><div class="sub">El Diablo en el Cerro: Mitos · Dager Gaming</div></header>
+<div id="toast"></div>
+<main>
+<section id="login" class="card">
+  <h2>Iniciar sesión</h2>
+  <label>Correo</label><input id="em" type="email" placeholder="juandager2003@gmail.com" autocomplete="username">
+  <label>Contraseña</label><input id="pw" type="password" autocomplete="current-password">
+  <div><button class="btn" id="bLogin">Entrar</button></div>
+  <div><button class="btn sec sm" id="bReset">Olvidé mi contraseña</button></div>
+  <div class="hint">Solo la cuenta de Juan José puede guardar cambios.</div>
+</section>
+<section id="newpw" class="card hide">
+  <h2>Nueva contraseña</h2>
+  <label>Escribe tu nueva contraseña</label><input id="pw2" type="password" autocomplete="new-password">
+  <div><button class="btn ok" id="bNewPw">Guardar contraseña</button></div>
+</section>
+<section id="app" class="hide">
+  <div class="meta" id="who"></div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card pane" data-t="Recompensas y Anuncios">
+    <h2>Recompensas y Anuncios</h2>
+    <div class="sw"><input type="checkbox" id="ads_int"><span>Anuncios intersticiales (entre partidas)</span></div>
+    <div class="row">
+      <div class="cell"><label>Arriero · oro</label><input type="number" id="arr_gold" min="0"></div>
+      <div class="cell"><label>Arriero · diamantes</label><input type="number" id="arr_dia" min="0"></div>
+      <div class="cell"><label>Arriero · límite diario</label><input type="number" id="arr_cap" min="0" max="50"></div>
+    </div>
+    <h2 style="margin-top:18px">Regalo diario (7 días)</h2>
+    <label>Oro por día</label><div class="row" id="dg_gold"></div>
+    <label>Diamantes por día</label><div class="row" id="dg_dia"></div>
+    <div class="tot" id="dg_tot"></div>
+  </div>
+
+  <div class="card pane" data-t="Paquetes de la Tienda">
+    <h2>Paquetes de la Tienda (IAP)</h2>
+    <div class="hint">Cantidad que recibe el jugador. El precio en dinero lo pone Google Play / App Store.</div>
+    <div class="row">
+      <div class="cell"><label>Oro · pequeño</label><input type="number" id="coins_small" min="1"></div>
+      <div class="cell"><label>Oro · mediano</label><input type="number" id="coins_medium" min="1"></div>
+      <div class="cell"><label>Oro · grande</label><input type="number" id="coins_large" min="1"></div>
+    </div>
+    <div class="row">
+      <div class="cell"><label>Diamantes · pequeño</label><input type="number" id="diamonds_small" min="1"></div>
+      <div class="cell"><label>Diamantes · mediano</label><input type="number" id="diamonds_medium" min="1"></div>
+      <div class="cell"><label>Diamantes · grande</label><input type="number" id="diamonds_large" min="1"></div>
+    </div>
+  </div>
+
+  <div class="card pane" data-t="Tienda y Ruleta">
+    <h2>Tienda Interna y Ruleta</h2>
+    <label>Multiplicador de precios en oro (1 = normal)</label><input type="number" id="price_mult" step="0.05" min="0.1" max="10">
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" data-pm="0.8">−20 %</button><button class="btn sec sm" data-pm="0.9">−10 %</button><button class="btn sec sm" data-pm="1">Normal</button><button class="btn sec sm" data-pm="1.1">+10 %</button><button class="btn sec sm" data-pm="1.2">+20 %</button></div>
+    <label>Costo de la Ruleta (diamantes por tiro)</label><input type="number" id="gacha_cost" min="1">
+  </div>
+
+  <div class="card pane" data-t="Jefes">
+    <h2>Jefes (Balance)</h2>
+    <div class="hint">1 = como está ahora · 0.9 = 10 % menos · 1.1 = 10 % más</div>
+    <div id="boss"></div>
+  </div>
+
+  <div class="card pane" data-t="Eventos">
+    <h2>Eventos</h2>
+    <div id="evs"></div>
+    <div class="hint">Las fechas son hora Colombia. Los cambios de eventos se aplican al volver a abrir el juego.</div>
+  </div>
+
+  <div class="card pane" data-t="Avisos">
+    <h2>Avisos / Mantenimiento</h2>
+    <div class="sw"><input type="checkbox" id="nt_on"><span>Mostrar aviso al abrir el juego</span></div>
+    <div id="nt_txt"></div>
+    <div class="sw"><input type="checkbox" id="nt_mt"><span>Modo mantenimiento (bloquea el juego)</span></div>
+    <label>Versión mínima (vacío = ninguna) · ej. 3.2.18</label><input type="text" id="nt_min" placeholder="">
+    <div class="hint">La versión mínima pide actualizar a quien tenga una versión más vieja.</div>
+  </div>
+</section>
+</main>
+<div class="bar hide" id="bar">
+  <button class="btn ok" id="bSave">Guardar cambios</button>
+  <button class="btn sec" id="bDef">Restaurar valores por defecto</button>
+  <button class="btn sec sm" id="bOut">Cerrar sesión</button>
+  <div class="meta" id="ver"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL="https://hcpdzuucfscaqifhuhuk.supabase.co", SB_KEY="sb_publishable_kdovDvtXCA_G8Tgd94MEtg_q6kMyCB5";
+const ADMIN="f0bb5653-f682-4830-871a-16646a079d28";
+const DEF={ads:{interstitial_on:false,arriero_gold:45,arriero_dia:4,arriero_cap:3},
+ daily_gift:{gold:[35,45,50,55,65,70,80],dia:[1,1,2,1,2,2,3]},
+ iap_packs:{coins_small:1200,coins_medium:4000,coins_large:12000,diamonds_small:180,diamonds_medium:600,diamonds_large:1800},
+ shop:{price_mult:1,gacha_cost:100,prices:{}},
+ bosses:{abu_hp:1,dcon_hp:1,camp_hp:1,boss_dmg:1},
+ events:{navidad:{enabled:true,start:"2026-12-01T00:00:00-05:00",end:"2027-01-11T00:00:00-05:00",reward_mult:1},
+         halloween:{enabled:true,start:"2027-10-24T00:00:00-05:00",days:10,reward_mult:1}},
+ notice:{on:false,title:{es:"",en:"",pt:""},body:{es:"",en:"",pt:""},maintenance:false,min_version:""}};
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+let CFG=null;
+function toast(m,err){const t=$("toast");t.textContent=m;t.className=err?"err":"";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3200)}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k]}return a}
+// fechas: ISO con -05:00 <-> datetime-local (hora Colombia)
+const toLocal=s=>s?s.slice(0,16):"";
+const fromLocal=v=>v?v+":00-05:00":"";
+const BOSS=[["abu_hp","Vida jefes · Campaña del Abuelo"],["camp_hp","Vida extra · Campaña (todos los jefes)"],["dcon_hp","Vida jefes · Campaña del Diablo"],["boss_dmg","Daño de los jefes"]];
+const EVN={navidad:"Navidad",halloween:"Halloween"};
+function build(){
+  const tabs=$("tabs");document.querySelectorAll(".pane").forEach((p,i)=>{const b=document.createElement("button");b.className="tab"+(i?"":" on");b.textContent=p.dataset.t;b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");p.scrollIntoView({behavior:"smooth",block:"start"})};tabs.appendChild(b)});
+  for(const k of ["gold","dia"]){const r=$("dg_"+k);for(let i=0;i<7;i++){const d=document.createElement("div");d.className="day";d.innerHTML='<label>Día '+(i+1)+'</label><input type="number" min="0" id="dg_'+k+i+'">';r.appendChild(d)}}
+  $("boss").innerHTML=BOSS.map(([k,n])=>'<label>'+n+'</label><input type="number" step="0.05" min="0.2" max="5" id="b_'+k+'"><div class="row">'+[0.8,0.9,1,1.1,1.2].map(v=>'<button class="btn sec sm" data-b="'+k+'" data-v="'+v+'">'+(v==1?"Normal":(v<1?"−":"+")+Math.round(Math.abs(1-v)*100)+" %")+'</button>').join("")+'</div>').join("");
+  $("evs").innerHTML=Object.keys(EVN).map(k=>'<div class="card" style="border-width:1px"><h2>'+EVN[k]+'</h2><div class="sw"><input type="checkbox" id="e_'+k+'_on"><span>Evento activo</span></div><label>Empieza</label><input type="datetime-local" id="e_'+k+'_s"><label>Termina</label><input type="datetime-local" id="e_'+k+'_e"><label>Multiplicador de recompensas</label><input type="number" step="0.1" min="0" max="10" id="e_'+k+'_m"></div>').join("");
+  $("nt_txt").innerHTML=[["es","Español"],["en","Inglés"],["pt","Portugués"]].map(([l,n])=>'<div class="lang">'+n+'</div><label>Título</label><input type="text" id="nt_t_'+l+'"><label>Mensaje</label><textarea id="nt_b_'+l+'"></textarea>').join("");
+  document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{$("price_mult").value=b.dataset.pm});
+  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{$("b_"+b.dataset.b).value=b.dataset.v});
+  document.addEventListener("input",e=>{if(e.target.id&&e.target.id.startsWith("dg_"))total()});
+}
+function total(){let g=0,d=0;for(let i=0;i<7;i++){g+=+$("dg_gold"+i).value||0;d+=+$("dg_dia"+i).value||0}$("dg_tot").textContent="Total semana: "+g+" oro · "+d+" diamantes"}
+function fill(c){
+  $("ads_int").checked=!!c.ads.interstitial_on;$("arr_gold").value=c.ads.arriero_gold;$("arr_dia").value=c.ads.arriero_dia;$("arr_cap").value=c.ads.arriero_cap;
+  for(let i=0;i<7;i++){$("dg_gold"+i).value=c.daily_gift.gold[i]??0;$("dg_dia"+i).value=c.daily_gift.dia[i]??0}total();
+  for(const k in DEF.iap_packs)$(k).value=c.iap_packs[k];
+  $("price_mult").value=c.shop.price_mult;$("gacha_cost").value=c.shop.gacha_cost;
+  for(const [k] of BOSS)$("b_"+k).value=c.bosses[k];
+  for(const k in EVN){const e=c.events[k]||{};$("e_"+k+"_on").checked=e.enabled!==false;$("e_"+k+"_s").value=toLocal(e.start);
+    let end=e.end;if(!end&&e.start&&e.days){const t=new Date(new Date(e.start).getTime()+e.days*864e5-5*36e5);end=t.toISOString().slice(0,16)+":00-05:00"}
+    $("e_"+k+"_e").value=toLocal(end);$("e_"+k+"_m").value=e.reward_mult??1}
+  $("nt_on").checked=!!c.notice.on;$("nt_mt").checked=!!c.notice.maintenance;$("nt_min").value=c.notice.min_version||"";
+  for(const l of ["es","en","pt"]){$("nt_t_"+l).value=c.notice.title[l]||"";$("nt_b_"+l).value=c.notice.body[l]||""}
+}
+const N=(id,lo,hi,int)=>{let v=parseFloat($(id).value);if(isNaN(v))throw new Error("Revisa el campo: "+id);v=Math.min(hi,Math.max(lo,v));return int?Math.round(v):Math.round(v*100)/100};
+function read(){
+  const c=clone(CFG);
+  c.ads={interstitial_on:$("ads_int").checked,arriero_gold:N("arr_gold",0,1e5,1),arriero_dia:N("arr_dia",0,1e4,1),arriero_cap:N("arr_cap",0,50,1)};
+  c.daily_gift={gold:[...Array(7)].map((_,i)=>N("dg_gold"+i,0,1e5,1)),dia:[...Array(7)].map((_,i)=>N("dg_dia"+i,0,1e4,1))};
+  c.iap_packs={};for(const k in DEF.iap_packs)c.iap_packs[k]=N(k,1,1e7,1);
+  c.shop=Object.assign({},c.shop,{price_mult:N("price_mult",0.1,10),gacha_cost:N("gacha_cost",1,1e5,1)});
+  c.bosses={};for(const [k] of BOSS)c.bosses[k]=N("b_"+k,0.2,5);
+  c.events=c.events||{};
+  for(const k in EVN){const s=$("e_"+k+"_s").value,e=$("e_"+k+"_e").value;if(s&&e&&e<=s)throw new Error(EVN[k]+": la fecha final debe ser después del inicio");
+    const ev={enabled:$("e_"+k+"_on").checked,start:fromLocal(s),reward_mult:N("e_"+k+"_m",0,10)};if(e)ev.end=fromLocal(e);c.events[k]=ev}
+  c.notice={on:$("nt_on").checked,maintenance:$("nt_mt").checked,min_version:$("nt_min").value.trim().replace(/^v/,""),title:{},body:{}};
+  for(const l of ["es","en","pt"]){c.notice.title[l]=$("nt_t_"+l).value.trim();c.notice.body[l]=$("nt_b_"+l).value.trim()}
+  if(c.notice.min_version&&!/^\d+(\.\d+){0,3}$/.test(c.notice.min_version))throw new Error("Versión mínima inválida (ej. 3.2.18)");
+  return c;
+}
+function showVer(row){$("ver").textContent="Versión "+row.version+" · actualizado "+new Date(row.updated_at).toLocaleString("es-CO",{timeZone:"America/Bogota"})+" (hora Colombia)"}
+async function load(){
+  const {data,error}=await sb.from("game_remote_config").select("config,version,updated_at").eq("id",1).single();
+  if(error){toast("No se pudo cargar: "+error.message,1);return}
+  CFG=merge(clone(DEF),data.config||{});fill(CFG);showVer(data);
+}
+async function session(s){
+  const ok=s&&s.user;$("login").classList.toggle("hide",!!ok);$("app").classList.toggle("hide",!ok);$("bar").classList.toggle("hide",!ok);
+  if(ok){$("who").textContent="Conectado: "+s.user.email+(s.user.id===ADMIN?"":" · (sin permiso para guardar)");await load()}
+}
+$("bLogin").onclick=async()=>{const email=$("em").value.trim()||"juandager2003@gmail.com";const {error}=await sb.auth.signInWithPassword({email,password:$("pw").value});if(error)toast("No se pudo entrar: revisa correo y contraseña",1)};
+$("bReset").onclick=async()=>{const email=$("em").value.trim()||"juandager2003@gmail.com";const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});toast(error?"Error: "+error.message:"Listo: revisa tu correo "+email,!!error)};
+$("bNewPw").onclick=async()=>{const {error}=await sb.auth.updateUser({password:$("pw2").value});if(error)toast("Error: "+error.message,1);else{toast("Contraseña guardada ✓");$("newpw").classList.add("hide");session((await sb.auth.getSession()).data.session)}};
+$("bOut").onclick=async()=>{await sb.auth.signOut();toast("Sesión cerrada")};
+$("bDef").onclick=()=>{if(confirm("¿Restaurar todos los valores por defecto? (no se guarda hasta que toques «Guardar cambios»)")){fill(merge(clone(CFG),clone(DEF)));toast("Valores por defecto cargados · toca Guardar")}};
+$("bSave").onclick=async()=>{let c;try{c=read()}catch(e){toast(e.message,1);return}
+  const b=$("bSave");b.disabled=true;b.textContent="Guardando…";
+  const {data,error}=await sb.from("game_remote_config").update({config:c}).eq("id",1).select("config,version,updated_at");
+  b.disabled=false;b.textContent="Guardar cambios";
+  if(error||!data||!data.length){toast(error?"Error: "+error.message:"Sin permiso para guardar con esta cuenta",1);return}
+  CFG=merge(clone(DEF),data[0].config);showVer(data[0]);toast("✓ Cambios guardados · llegan al juego al abrirlo")};
+build();
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){$("login").classList.add("hide");$("newpw").classList.remove("hide");return}setTimeout(()=>session(s),0)});
+sb.auth.getSession().then(r=>session(r.data.session));
+</script>
+</body></html>
