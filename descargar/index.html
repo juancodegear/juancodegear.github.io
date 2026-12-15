@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Diablo en el Cerro: Mitos – Descargar gratis en iOS y Android</title>
+<meta name="description" content="Juego gratis de mitos colombianos en pixel art. Descárgalo en iOS y Android.">
+<link rel="canonical" href="https://juancodegear.github.io/descargar/">
+<link rel="icon" type="image/png" href="icon_256.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dager Gaming">
+<meta property="og:locale" content="es_LA">
+<meta property="og:url" content="https://juancodegear.github.io/descargar/">
+<meta property="og:title" content="El Diablo en el Cerro: Mitos">
+<meta property="og:description" content="Juego gratis de mitos colombianos en pixel art. Descárgalo en iOS y Android.">
+<meta property="og:image" content="https://juancodegear.github.io/descargar/og_1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El Diablo en el Cerro: Mitos – disponible en iOS y Android">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="El Diablo en el Cerro: Mitos">
+<meta name="twitter:description" content="Juego gratis de mitos colombianos en pixel art. Descárgalo en iOS y Android.">
+<meta name="twitter:image" content="https://juancodegear.github.io/descargar/og_1200x630.png">
+<meta name="theme-color" content="#19112a">
+<script>
+(function () {
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.juandager.eldiabloenelcerro';
+  var APPLE = 'https://apps.apple.com/us/app/el-diablo-en-el-cerro-mitos/id6841999564';
+  var ua = navigator.userAgent || navigator.vendor || '';
+  var target = null;
+  if (/android/i.test(ua)) {
+    target = PLAY;
+  } else if (/iPhone|iPad|iPod/i.test(ua) ||
+             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+             (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
+    target = APPLE;
+  }
+  if (target) {
+    window.__redirectTo = target;
+    window.location.replace(target);
+  }
+})();
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 80% 20%, rgba(130, 50, 170, .45), transparent 55%),
+      radial-gradient(ellipse at 70% 90%, rgba(150, 40, 40, .35), transparent 55%),
+      linear-gradient(180deg, #1e1434 0%, #19112a 50%, #0c0615 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 32px 20px; text-align: center;
+  }
+  main { max-width: 520px; width: 100%; }
+  .icon {
+    width: 160px; height: 160px; border-radius: 36px;
+    image-rendering: pixelated;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.08), 0 18px 50px rgba(0,0,0,.55), 0 0 60px rgba(160, 70, 200, .35);
+  }
+  h1 { font-size: clamp(28px, 6vw, 42px); margin: 24px 0 8px; line-height: 1.15; letter-spacing: .5px; }
+  .sub { font-size: clamp(18px, 4vw, 22px); color: #cdc3e6; margin: 0 0 28px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+  .badges a { display: inline-block; line-height: 0; border-radius: 10px; transition: transform .15s ease; }
+  .badges a:hover, .badges a:focus-visible { transform: scale(1.04); outline: none; }
+  .badges img { height: 60px; width: auto; display: block; }
+  .redir { display: none; margin: 22px 0 0; color: #b9aed6; font-size: 16px; }
+  body.redirecting .redir { display: block; }
+  footer { margin-top: 36px; font-size: 14px; color: #8f84ad; }
+  footer a { color: #c9bdf0; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon_256.png" width="160" height="160" alt="Ícono de El Diablo en el Cerro: Mitos">
+  <h1>El Diablo en el Cerro: Mitos</h1>
+  <p class="sub">Gratis en iOS y Android</p>
+  <div class="badges">
+    <a href="https://apps.apple.com/us/app/el-diablo-en-el-cerro-mitos/id6841999564" aria-label="Descargar en el App Store">
+      <img src="appstore.png" alt="Descárgalo en el App Store" height="60">
+    </a>
+    <a href="https://play.google.com/store/apps/details?id=com.juandager.eldiabloenelcerro" aria-label="Disponible en Google Play">
+      <img src="googleplay.png" alt="Disponible en Google Play" height="60">
+    </a>
+  </div>
+  <p class="redir" id="redir">Redirigiendo a la tienda… Si no pasa nada, toca el botón de tu tienda.</p>
+  <footer>Dager Gaming · <a href="https://juancodegear.github.io/dager-gaming-legal/">Política de privacidad</a></footer>
+</main>
+<script>
+  if (window.__redirectTo) {
+    document.body.classList.add('redirecting');
+    var l = document.getElementById('redir');
+    l.innerHTML = 'Redirigiendo a la tienda… Si no pasa nada, <a style="color:#fff" href="' + window.__redirectTo + '">toca aquí</a>.';
+  }
+</script>
+<noscript><p>Elige tu tienda arriba para descargar el juego.</p></noscript>
+</body>
+</html>
