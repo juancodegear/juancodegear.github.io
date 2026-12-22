@@ -99,6 +99,12 @@ textarea{min-height:70px;text-align:center;font-family:inherit}
     <div class="hint">Las fechas son hora Colombia. Los cambios de eventos se aplican al volver a abrir el juego.</div>
   </div>
 
+  <div class="card pane" data-t="Campañas Furia">
+    <h2>Campañas Permanentes de Furia</h2>
+    <div class="hint">Precios en oro, visibilidad y escala de dificultad sin actualizar la app. Quien ya desbloqueó una campaña la conserva para siempre.</div>
+    <div id="fcs"></div>
+  </div>
+
   <div class="card pane" data-t="Avisos">
     <h2>Avisos / Mantenimiento</h2>
     <div class="sw"><input type="checkbox" id="nt_on"><span>Mostrar aviso al abrir el juego</span></div>
@@ -126,6 +132,13 @@ const DEF={ads:{interstitial_on:false,arriero_gold:45,arriero_dia:4,arriero_cap:
  bosses:{abu_hp:1,dcon_hp:1,camp_hp:1,boss_dmg:1},
  events:{navidad:{enabled:true,start:"2026-12-01T00:00:00-05:00",end:"2027-01-11T00:00:00-05:00",reward_mult:1},
          halloween:{enabled:true,start:"2027-10-24T00:00:00-05:00",days:10,reward_mult:1}},
+ furia_campaigns:{
+  fc_caiman:{enabled:true,cost_gold:10000,diff_mult:1.35,hp_mult:1,dmg_mult:1},
+  fc_tunda:{enabled:true,cost_gold:10000,diff_mult:1.45,hp_mult:1,dmg_mult:1},
+  fc_sombreron:{enabled:true,cost_gold:10000,diff_mult:1.55,hp_mult:1,dmg_mult:1},
+  fc_madremonte:{enabled:true,cost_gold:10000,diff_mult:1.65,hp_mult:1,dmg_mult:1},
+  fc_diablo:{enabled:true,cost_gold:10000,diff_mult:1.8,hp_mult:1,dmg_mult:1}
+ },
  notice:{on:false,title:{es:"",en:"",pt:""},body:{es:"",en:"",pt:""},maintenance:false,min_version:""}};
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -138,10 +151,13 @@ const toLocal=s=>s?s.slice(0,16):"";
 const fromLocal=v=>v?v+":00-05:00":"";
 const BOSS=[["abu_hp","Vida jefes · Campaña del Abuelo"],["camp_hp","Vida extra · Campaña (todos los jefes)"],["dcon_hp","Vida jefes · Campaña del Diablo"],["boss_dmg","Daño de los jefes"]];
 const EVN={navidad:"Navidad",halloween:"Halloween"};
+const FCN={fc_caiman:"Furia I · El Sueño de las Fauces (El Lanchero)",fc_tunda:"Furia II · Vigilia de la Santa Tunda",fc_sombreron:"Furia III · La Deuda del Despertar (El Capataz)",fc_madremonte:"Furia IV · Raíces del Parpadeo (La Madre Rosa)",fc_diablo:"Furia V · El Umbral Lúcido (El Diablo)"};
 function build(){
   const tabs=$("tabs");document.querySelectorAll(".pane").forEach((p,i)=>{const b=document.createElement("button");b.className="tab"+(i?"":" on");b.textContent=p.dataset.t;b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");p.scrollIntoView({behavior:"smooth",block:"start"})};tabs.appendChild(b)});
   for(const k of ["gold","dia"]){const r=$("dg_"+k);for(let i=0;i<7;i++){const d=document.createElement("div");d.className="day";d.innerHTML='<label>Día '+(i+1)+'</label><input type="number" min="0" id="dg_'+k+i+'">';r.appendChild(d)}}
   $("boss").innerHTML=BOSS.map(([k,n])=>'<label>'+n+'</label><input type="number" step="0.05" min="0.2" max="5" id="b_'+k+'"><div class="row">'+[0.8,0.9,1,1.1,1.2].map(v=>'<button class="btn sec sm" data-b="'+k+'" data-v="'+v+'">'+(v==1?"Normal":(v<1?"−":"+")+Math.round(Math.abs(1-v)*100)+" %")+'</button>').join("")+'</div>').join("");
+  $("fcs").innerHTML=Object.keys(FCN).map(k=>'<div class="card" style="border-width:1px"><h2>'+FCN[k]+'</h2><div class="sw"><input type="checkbox" id="fc_'+k+'_on"><span>Habilitada / visible en Campañas</span></div><label>Precio de desbloqueo (oro)</label><input type="number" step="100" min="0" max="10000000" id="fc_'+k+'_cost"><div class="row" style="margin-top:6px">'+[0,5000,10000,15000,20000].map(v=>'<button class="btn sec sm" data-fc="'+k+'" data-v="'+v+'">'+(v===0?"Gratis":v.toLocaleString("es-CO"))+'</button>').join("")+'</div><div class="row"><div class="cell"><label>Dificultad base</label><input type="number" step="0.05" min="0.5" max="5" id="fc_'+k+'_diff"></div><div class="cell"><label>Vida ×</label><input type="number" step="0.05" min="0.2" max="5" id="fc_'+k+'_hp"></div><div class="cell"><label>Daño ×</label><input type="number" step="0.05" min="0.2" max="5" id="fc_'+k+'_dmg"></div></div></div>').join("");
+  document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{$("fc_"+b.dataset.fc+"_cost").value=b.dataset.v});
   $("evs").innerHTML=Object.keys(EVN).map(k=>'<div class="card" style="border-width:1px"><h2>'+EVN[k]+'</h2><div class="sw"><input type="checkbox" id="e_'+k+'_on"><span>Evento activo</span></div><label>Empieza</label><input type="datetime-local" id="e_'+k+'_s"><label>Termina</label><input type="datetime-local" id="e_'+k+'_e"><label>Multiplicador de recompensas</label><input type="number" step="0.1" min="0" max="10" id="e_'+k+'_m"></div>').join("");
   $("nt_txt").innerHTML=[["es","Español"],["en","Inglés"],["pt","Portugués"]].map(([l,n])=>'<div class="lang">'+n+'</div><label>Título</label><input type="text" id="nt_t_'+l+'"><label>Mensaje</label><textarea id="nt_b_'+l+'"></textarea>').join("");
   document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{$("price_mult").value=b.dataset.pm});
@@ -158,6 +174,8 @@ function fill(c){
   for(const k in EVN){const e=c.events[k]||{};$("e_"+k+"_on").checked=e.enabled!==false;$("e_"+k+"_s").value=toLocal(e.start);
     let end=e.end;if(!end&&e.start&&e.days){const t=new Date(new Date(e.start).getTime()+e.days*864e5-5*36e5);end=t.toISOString().slice(0,16)+":00-05:00"}
     $("e_"+k+"_e").value=toLocal(end);$("e_"+k+"_m").value=e.reward_mult??1}
+  const fcc=c.furia_campaigns||{};
+  for(const k in FCN){const d=DEF.furia_campaigns[k];const f=Object.assign({},d,fcc[k]||{});$("fc_"+k+"_on").checked=f.enabled!==false;$("fc_"+k+"_cost").value=f.cost_gold;$("fc_"+k+"_diff").value=f.diff_mult;$("fc_"+k+"_hp").value=f.hp_mult;$("fc_"+k+"_dmg").value=f.dmg_mult}
   $("nt_on").checked=!!c.notice.on;$("nt_mt").checked=!!c.notice.maintenance;$("nt_min").value=c.notice.min_version||"";
   for(const l of ["es","en","pt"]){$("nt_t_"+l).value=c.notice.title[l]||"";$("nt_b_"+l).value=c.notice.body[l]||""}
 }
@@ -172,6 +190,8 @@ function read(){
   c.events=c.events||{};
   for(const k in EVN){const s=$("e_"+k+"_s").value,e=$("e_"+k+"_e").value;if(s&&e&&e<=s)throw new Error(EVN[k]+": la fecha final debe ser después del inicio");
     const ev={enabled:$("e_"+k+"_on").checked,start:fromLocal(s),reward_mult:N("e_"+k+"_m",0,10)};if(e)ev.end=fromLocal(e);c.events[k]=ev}
+  c.furia_campaigns=c.furia_campaigns||{};
+  for(const k in FCN){c.furia_campaigns[k]={enabled:$("fc_"+k+"_on").checked,cost_gold:N("fc_"+k+"_cost",0,1e7,1),diff_mult:N("fc_"+k+"_diff",0.5,5),hp_mult:N("fc_"+k+"_hp",0.2,5),dmg_mult:N("fc_"+k+"_dmg",0.2,5)}}
   c.notice={on:$("nt_on").checked,maintenance:$("nt_mt").checked,min_version:$("nt_min").value.trim().replace(/^v/,""),title:{},body:{}};
   for(const l of ["es","en","pt"]){c.notice.title[l]=$("nt_t_"+l).value.trim();c.notice.body[l]=$("nt_b_"+l).value.trim()}
   if(c.notice.min_version&&!/^\d+(\.\d+){0,3}$/.test(c.notice.min_version))throw new Error("Versión mínima inválida (ej. 3.2.18)");
